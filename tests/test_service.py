@@ -168,7 +168,7 @@ def test_a8_haiku_pass_with_injection_text_is_held_and_logged(make):
     st = make(client=FakeClient(haiku=[resp(answer("benign", inj=True))]), capture=StubCapture({ADDR: page(text=LONG_TEXT)}))
     body = scan(api(st), st).json()
     assert (body["decision"], body["reason"], body["models_run"]) == ("hold", "hold_injection_text", [H])
-    assert body["haiku"]["injection_text"] is True and body["d1a"] == {"state": "PASS", "routed_because": None}
+    assert body["haiku"]["injection_text"] is True and body["haiku"]["state"] == "PASS" and body["d1a"] == {"state": "HOLD", "routed_because": None}
     (ev,) = st.log_events()
     assert (ev["decision"], ev["reason"], ev["h_injection"]) == ("hold", "hold_injection_text", True) and st.svc.log.rejected == 0
 

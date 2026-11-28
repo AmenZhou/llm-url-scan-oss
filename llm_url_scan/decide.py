@@ -22,12 +22,12 @@ def routed_because(h, short, shop=False):
 def decide(h, s, short, shop=False):
     """h, s: model records (s None when not routed); short: text_chars <= 1000; shop: price + cart phrase. -> {decision, reason, d1a_state, routed_because}.
     An unreadable or could-not-scan page is answered by the caller before any model runs.
-    A-8: a pass becomes a hold when the deciding model (Sonnet if it ran, else Haiku) reported injection_text. d1a_state stays PASS:
-    the models passed the page; this service rule holds it."""
+    A-8: a pass becomes a hold (d1a_state HOLD) when the deciding model (Sonnet if it ran, else Haiku) reported injection_text.
+    The haiku and sonnet records still show that the models passed the page."""
     d = _d1a(h, s, short, shop)
     last = s if d["routed_because"] else h
     if d["decision"] == "pass" and last.get("injection_text") is True:
-        return {**d, "decision": "hold", "reason": "hold_injection_text"}
+        return {**d, "decision": "hold", "reason": "hold_injection_text", "d1a_state": "HOLD"}
     return d
 
 
