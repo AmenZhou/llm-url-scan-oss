@@ -164,6 +164,15 @@ def test_haiku_answer_is_logged_beside_d1a(make):
     assert ev["h_model"] == H and ev["s_model"] == S and ev["h_in_tok"] == 2000 and ev["h_request_id"] == "msg_test01"
 
 
+def test_a8_haiku_pass_with_injection_text_is_held_and_logged(make):
+    st = make(client=FakeClient(haiku=[resp(answer("benign", inj=True))]), capture=StubCapture({ADDR: page(text=LONG_TEXT)}))
+    body = scan(api(st), st).json()
+    assert (body["decision"], body["reason"], body["models_run"]) == ("hold", "hold_injection_text", [H])
+    assert body["haiku"]["injection_text"] is True and body["d1a"] == {"state": "PASS", "routed_because": None}
+    (ev,) = st.log_events()
+    assert (ev["decision"], ev["reason"], ev["h_injection"]) == ("hold", "hold_injection_text", True) and st.svc.log.rejected == 0
+
+
 def test_long_haiku_pass_skips_sonnet_short_pass_calls_it(make):
     st = make(client=FakeClient(haiku=[resp(answer())]))
     assert scan(api(st), st).json()["models_run"] == [H]
