@@ -70,14 +70,14 @@ From public rules read 2026-11-24. **1 to 5 are proposals, not approved.**
 | 7 | Whether Web Risk becomes a hold (B-9) | After the day-7 check |
 | 8 | Whether anyone labels pages | Answered 2026-11-28 for test sets: two blind AI readers plus a one-time 50-page owner check (Q-26, Q-27, Q-8). Still open for real traffic (Q-9) |
 | 10 | Turn shop routing on (B-7) | Answered 2026-11-24: stays off at merge. Open again only with independent evidence (Q-8). 2026-11-25: any-price routing to be tested on new fresh pages; the merge default stays off |
-| 11 | A-8: service or caller, and which model's flag counts | Answered 2026-11-28: the service does it; only the deciding model's `injection_text` counts. **Open again:** whether `truncated` counts at all. It is set by the service, not a model, and long ordinary pages are common (03, A-8) |
+| 11 | A-8: service or caller, and which model's flag counts | Answered 2026-11-28: the service does it; only the deciding model's `injection_text` counts. **Open again:** whether `truncated` counts at all. It is set by the service, not a model, and an ordinary long page is cut too (03, A-8) |
 | 12 | May a full address, query included, be stored sealed for 7 to 8 days and sent to Google twice (D-2, D-3) | Yes, or cut the query |
 | 13 | What happens to a could-not-scan ad that never becomes readable | To be decided (owner, 2026-11-24) |
 | 14 | Use `prompt-v5` (B-14) | Answered 2026-11-27: yes, the service loads it. Earlier answers (2026-11-24, 2026-11-25: not at merge) are replaced |
 | 15 | Run the known-failure suite on what ships | Answered 2026-11-28: run it on the merged code (`ac47714`), and again on each change before it is merged |
 | 16 | Which clear failures of the fresh set join the eval (Q-18) | **Answered 2026-11-28:** clear failures from a fresh set may join the eval, grouped by kind of failure (06) |
 | 17 | Which two public feeds feed the phishing collector (Q-23, Q-32) | Decided at the spend gate, 2026-11-29, by each feed's terms |
-| 18 | Live capture on the isolated stack and stopping the live demo server for the run (Q-32) | Decided at the spend gate, 2026-11-29. The demo server is restarted afterwards |
+| 18 | Live capture on the isolated stack and stopping any service that shares its network for the run (Q-32) | Decided at the spend gate, 2026-11-29. The service is restarted afterwards |
 | 19 | Where the good pages come from (Q-24; the hard pages, Q-25, are Proposed) | Decided 2026-11-29: ad libraries if their terms allow automated access, else hand-picked; the owner still judges each source's terms at the spend gate |
 | 20 | Whether the readers' disagreement with the owner's label (Q-28) gets a limit | Open; today it is measured and printed beside each result, with no threshold |
 
