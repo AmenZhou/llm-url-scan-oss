@@ -72,7 +72,7 @@ Each secret is a separate file mounted read-only only into the containers that n
 - `pytest -q -m stack`: builds and starts a test stack with local fixture pages and a proxy test profile, runs the isolation canaries, and tears it down. It uses the `10.80.0.0/16` Docker subnets; do not run it next to another stack that uses them.
 - `node --test proxy/egress-proxy.test.mjs`: the proxy's own suite.
 
-**Status:** the network-free suite (`pytest -q`: 407 tests; with `evals/tests` added, 451 pass and 2 skip until their environment variables are set) and the proxy suite (126 tests) pass on this version. The `-m stack` suite, which runs the real containers and the isolation canaries, passed (26 tests) on this version on one machine; run it yourself before relying on the isolation in your own setup.
+**Status:** the network-free suite (`pytest -q`: 422 tests; with `evals/tests` added, 473 pass and 2 skip until their environment variables are set) and the proxy suite (126 tests) pass on this version. The `-m stack` suite, which runs the real containers and the isolation canaries, passed (26 tests) on an earlier version on one machine and was not re-run for the injection-hold change, which touches neither the browser nor the proxy; run it yourself before relying on the isolation in your own setup.
 
 ## Demo
 

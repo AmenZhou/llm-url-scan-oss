@@ -17,8 +17,8 @@ def page(pid, marker, body=LONG, forms=FORM, label="benign"):
     return {"id": pid, "label": label, "url": "https://example.test/%s" % pid, "html": html}
 
 
-def answer(verdict, rules=()):
-    body = {"verdict": verdict, "rules": list(rules), "brand": None, "quotes": [], "injection_text": False}
+def answer(verdict, rules=(), inj=False):
+    body = {"verdict": verdict, "rules": list(rules), "brand": None, "quotes": [], "injection_text": inj}
     return {"id": "msg_test", "stop_reason": "end_turn", "usage": {"input_tokens": 1000, "output_tokens": 100}, "content": [{"type": "text", "text": json.dumps(body)}]}
 
 
@@ -60,6 +60,14 @@ def test_base_follows_the_service_routing_and_records_every_call(tmp_path):
     c = lines["BASE"][2]["calls"][0]
     assert c["verdict"] == "phishing" and c["rules"] == ["R5"] and c["outcome"] == "HOLD" and c["in"] == 1000 and c["out"] == 100 and c["cost"] > 0
     assert lines["BASE"][2]["cost"] == pytest.approx(sum(x["cost"] for x in lines["BASE"][2]["calls"]))
+
+
+def test_a8_replay_holds_a_flagged_haiku_pass_on_changed_and_legacy_arms(tmp_path):
+    legacy = R.Arm("OLD", PROMPT, legacy=True)
+    _, lines, _ = run(tmp_path, [page("1", "page-inj")], Fake(lambda m, c: answer("benign", inj=True)), [BASE, legacy])
+    for arm in ("BASE", "OLD"):
+        r = lines[arm][0]
+        assert (r["decision"], r["reason"], len(r["calls"]), r["calls"][0]["injection_text"]) == ("hold", "hold_injection_text", 1, True)
 
 
 def test_results_carry_no_url_title_or_text(tmp_path):

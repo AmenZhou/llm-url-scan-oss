@@ -1,4 +1,5 @@
-"""The D1a routing rule: Haiku judges every readable page; Sonnet re-judges when Haiku holds, cannot tell or fails, or passes a short page."""
+"""The D1a routing rule: Haiku judges every readable page; Sonnet re-judges when Haiku holds, cannot tell or fails, or passes a short page.
+A-8: a pass is held (hold_injection_text) when the deciding model reported injection_text."""
 
 SHORT_CHARS = 1000      # a page with at most this many characters of text counts as short
 
