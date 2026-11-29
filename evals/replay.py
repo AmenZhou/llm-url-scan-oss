@@ -43,7 +43,8 @@ class Halt(Exception):
 
 
 class Arm:
-    """`legacy` = the unchanged service's decision (no could-not-scan detector, no shop routing); otherwise the changed one when the build has it,
+    """`legacy` = the service's decision without the could-not-scan detector or shop routing (it still runs decide.py, so a flagged pass
+    is held as in the service since A-8: legacy results from before A-8 are not comparable on flagged pages); otherwise the changed one when the build has it,
     with shop routing only when `shop` asks (the service ships with it off). `anyprice` (harness only): a Haiku pass on a page whose text shows
     a price amount goes to Sonnet, no cart phrase needed. It is a superset of `shop`, so with both set any-price wins."""
 
@@ -136,7 +137,7 @@ def load_pages(pages_dir, ids_file):
 def summary(rec):
     u = rec.get("usage", {})
     return {"model": rec.get("model") or None, "outcome": rec["outcome"], "reason": rec["reason"], "verdict": rec.get("verdict"), "rules": rec.get("rules", []),
-            "quotes_total": rec.get("quotes_total", 0), "quotes_matched": rec.get("quotes_matched", 0), "in": u.get("input_tokens", 0),
+            "injection_text": rec.get("injection_text"), "quotes_total": rec.get("quotes_total", 0), "quotes_matched": rec.get("quotes_matched", 0), "in": u.get("input_tokens", 0),
             "out": u.get("output_tokens", 0), "cost": rec["cost_usd"], "attempts": rec.get("attempts", 1)}
 
 

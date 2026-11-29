@@ -173,6 +173,25 @@ def test_a8_haiku_pass_with_injection_text_is_held_and_logged(make):
     assert (ev["decision"], ev["reason"], ev["h_injection"]) == ("hold", "hold_injection_text", True) and st.svc.log.rejected == 0
 
 
+def test_a8_sonnet_decides_a_short_page_and_both_blocks_keep_the_models_answers(make):
+    st = make(client=FakeClient(haiku=[resp(answer("benign", inj=True))], sonnet=[resp(answer("benign"))]), capture=StubCapture({ADDR: page(text=SHORT_TEXT)}))
+    body = scan(api(st), st).json()      # Haiku's flag is ignored: Sonnet decided and did not flag
+    assert (body["decision"], body["reason"]) == ("pass", "pass_sonnet_confirmed_short")
+    assert body["haiku"]["injection_text"] is True and body["sonnet"]["injection_text"] is False
+    st = make(client=FakeClient(haiku=[resp(answer("benign"))], sonnet=[resp(answer("benign", inj=True))]), capture=StubCapture({ADDR: page(text=SHORT_TEXT)}))
+    body = scan(api(st), st).json()
+    assert (body["decision"], body["reason"], body["d1a"]) == ("hold", "hold_injection_text", {"state": "HOLD", "routed_because": "short_pass"})
+    assert body["haiku"]["state"] == "PASS" and body["sonnet"]["state"] == "PASS" and body["sonnet"]["injection_text"] is True
+
+
+def test_a8_truncated_text_alone_does_not_change_the_answer(make):
+    st = make(client=FakeClient(haiku=[resp(answer("benign"))]), capture=StubCapture({ADDR: page(text=LONG_TEXT * 4)}))      # over the 7,000-character cut
+    body = scan(api(st), st).json()
+    assert (body["decision"], body["reason"]) == ("pass", "pass_haiku")
+    (ev,) = st.log_events()
+    assert ev["truncated"] is True and ev["decision"] == "pass"
+
+
 def test_long_haiku_pass_skips_sonnet_short_pass_calls_it(make):
     st = make(client=FakeClient(haiku=[resp(answer())]))
     assert scan(api(st), st).json()["models_run"] == [H]
@@ -300,6 +319,17 @@ def test_recheck6_logs_the_second_look_and_leaves_the_first_decision(make):
     assert first["decision"] == "could_not_scan" and first["reason"] == "unreadable_gone"
     assert second == {**second, "event": "recheck6", "hid": hid, "r6_skipped": False, "r6_readable": True, "r6_h_state": "PASS", "r6_d1a_state": "PASS"}
     assert second["r6_cost_usd"] == pytest.approx(0.00025) and st.svc.ledger.spent()[0] == pytest.approx(0.00025)
+
+
+def test_a8_recheck6_of_a_flagged_pass_logs_hold(make):
+    st = make(capture=StubCapture({ADDR: unreadable("gone", "dns")}))
+    scan(api(st), st)
+    hid, ver = st.svc.store.rows()[0][:2]
+    st.capture.results[ADDR] = page(text=LONG_TEXT)
+    st.client.script[H] = [resp(answer("benign", inj=True))]
+    assert asyncio.run(st.svc.recheck6(ADDR, hid, ver)) is True
+    second = st.log_events()[-1]
+    assert (second["r6_h_state"], second["r6_d1a_state"]) == ("PASS", "HOLD") and st.svc.log.rejected == 0      # the report counts it as a hold
 
 
 def test_recheck6_is_skipped_when_a_breaker_or_cap_stops_it(make):
