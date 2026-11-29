@@ -1,4 +1,4 @@
-"""Commands: init (generate secrets), serve, resume (owner only), status, recheck-once / recheck-loop (scheduler), report (weekly counts).
+"""Commands: init (generate secrets), serve, resume (anyone with host access; no token check), status, recheck-once / recheck-loop (scheduler), report (weekly counts).
 python -m llm_url_scan <command>"""
 import os
 import sys
