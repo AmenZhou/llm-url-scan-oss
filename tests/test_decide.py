@@ -63,18 +63,36 @@ def test_every_row_of_the_d1a_table(row, h, short, s, decision, reason, route):
     assert d["d1a_state"] == ("PASS" if decision == "pass" else ("HOLD" if state_of(s) == "HOLD" else "CANNOT"))
 
 
+def test_a8_injection_flag_of_the_deciding_model_turns_a_pass_into_a_hold():
+    inj = lambda r: {**r, "injection_text": True}      # noqa: E731
+    held = {"decision": "hold", "reason": "hold_injection_text", "d1a_state": "HOLD"}
+    assert decide(inj(PASS), None, False) == {**held, "routed_because": None}                   # Haiku decides
+    assert decide(PASS, inj(PASS), True) == {**held, "routed_because": "short_pass"}            # Sonnet decides
+    assert decide(HOLD, inj(PASS), False)["reason"] == "hold_injection_text"
+    assert decide(PASS, inj(PASS), False, shop=True) == {**held, "routed_because": "shop_page"}  # Sonnet decides a shop page
+    assert decide(inj(PASS), PASS, True)["reason"] == "pass_sonnet_confirmed_short"             # Haiku's flag ignored once Sonnet decides
+    assert decide(inj(HOLD), PASS, False)["reason"] == "pass_sonnet_overrode_hold"
+    assert decide(PASS, inj(HOLD), True)["reason"] == "hold_sonnet_verdict"                    # a hold keeps its own reason
+    assert decide({**PASS, "injection_text": False}, None, False)["reason"] == "pass_haiku"
+
+
 def test_all_table_rows_are_covered():
     assert {r[0] for r in ROWS} == set(range(5, 21))
 
 
 def test_matches_the_rule_restated_for_every_combination():
-    """Final state is Sonnet's when it ran, else PASS; CANNOT is a hold. Sonnet runs when h in (HOLD, CANNOT) or (h == PASS and short)."""
+    """Final state is Sonnet's when it ran, else PASS; CANNOT is a hold. Sonnet runs when h in (HOLD, CANNOT) or (h == PASS and short).
+    A-8: a final PASS becomes HOLD when the deciding model (Sonnet if it ran, else Haiku) reported injection_text."""
     recs = [PASS, HOLD, CANNOT, EMPTY, FAILED, ERROR]
+    recs += [{**r, "injection_text": True} for r in recs]
     for h, s, short in itertools.product(recs, recs, (False, True)):
         hs, ss = state_of(h), state_of(s)
         routed = hs in ("HOLD", "CANNOT") or (hs == "PASS" and short)
         assert (routed_because(h, short) is not None) == routed
         want = ss if (short and hs == "PASS") else ("PASS" if hs == "PASS" else ss)
+        want = want if routed else "PASS"
+        if want == "PASS" and (s if routed else h).get("injection_text"):
+            want = "HOLD"
         d = decide(h, s if routed else None, short)
-        assert d["d1a_state"] == (want if routed else "PASS")
+        assert d["d1a_state"] == want
         assert d["decision"] == ("pass" if d["d1a_state"] == "PASS" else "hold")
