@@ -69,6 +69,7 @@ def test_a8_injection_flag_of_the_deciding_model_turns_a_pass_into_a_hold():
     assert decide(inj(PASS), None, False) == {**held, "routed_because": None}                   # Haiku decides
     assert decide(PASS, inj(PASS), True) == {**held, "routed_because": "short_pass"}            # Sonnet decides
     assert decide(HOLD, inj(PASS), False)["reason"] == "hold_injection_text"
+    assert decide(PASS, inj(PASS), False, shop=True) == {**held, "routed_because": "shop_page"}  # Sonnet decides a shop page
     assert decide(inj(PASS), PASS, True)["reason"] == "pass_sonnet_confirmed_short"             # Haiku's flag ignored once Sonnet decides
     assert decide(inj(HOLD), PASS, False)["reason"] == "pass_sonnet_overrode_hold"
     assert decide(PASS, inj(HOLD), True)["reason"] == "hold_sonnet_verdict"                    # a hold keeps its own reason

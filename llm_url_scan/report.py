@@ -145,6 +145,7 @@ def build(events, year, week):
     say("haiku PASS injection", sum(s.get("h_state") == "PASS" and s.get("h_injection") is True for s in scans))
     say("sonnet PASS injection", sum(s.get("s_state") == "PASS" and s.get("s_injection") is True for s in scans))
     say("d1a pass injection", sum(s["decision"] == "pass" and (s.get("h_injection") or s.get("s_injection")) is True for s in scans))
+    say("d1a hold injection", sum(s["reason"] == "hold_injection_text" for s in scans))      # A-8: a flagged pass is held; before A-8 it counted above
     say("d1a pass truncated", sum(s["decision"] == "pass" and s.get("truncated") is True for s in scans))
 
     say("[recheck6]")

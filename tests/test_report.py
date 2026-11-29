@@ -64,7 +64,7 @@ def text(tmp_path):
     "caller owner unconfirmed holds 6 of 45 judged 13.3% upper bound not a false-positive rate",
     "unreadable 5 web_risk d0 positive 0 web_risk d7 positive 0",
     "p05 3 holds 3 could_not_scan 0", "p15 thin 10 holds 10 could_not_scan 0",
-    "d1a pass injection 1", "d1a pass truncated 1", "sonnet PASS injection 1",
+    "d1a pass injection 1", "d1a hold injection 0", "d1a pass truncated 1", "sonnet PASS injection 1",
     "recheck6 rechecked 1 skipped 1 pending 3", "recheck6 became readable 1", "recheck6 pass 1 hold 0 still not scannable 0",
     "cost spend_usd 0.1386", "cost per_1000_readable_usd 3.0667", "cost spend_cap_refusals 1",
     "latency capture_s median 30.0 p95 30.0", "latency sonnet_s median 1.7 p95 1.7", "breaker errors3 open 1",
@@ -81,6 +81,15 @@ def test_no_reference_figures_and_the_query_cut_is_named(text):
     """No reference figures from other runs in the weekly report; the query-string cut is named."""
     assert "54 of 66" not in text and "lift-2" not in text
     assert "without its query string" in text
+
+
+def test_a8_injection_hold_is_counted_apart_from_flagged_passes(tmp_path):
+    log = LogWriter(tmp_path, clock=lambda: T)
+    log.write("scan", hid=hid(0), decision="hold", reason="hold_injection_text", readable=True, d1a_state="HOLD", h_state="PASS", h_injection=True,
+              salt_ver=1, caller="owner", cost_usd=0.0006)
+    assert log.rejected == 0
+    lines = report.build(report.load(tmp_path), YEAR, WEEK).splitlines()
+    assert "d1a hold injection 1" in lines and "d1a pass injection 0" in lines
 
 
 def test_small_groups_get_no_percentage(tmp_path):
